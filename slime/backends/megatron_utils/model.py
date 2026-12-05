@@ -303,7 +303,8 @@ def _bf16_adam_config(args):
     if incompatible:
         flags = ", ".join("--" + name.replace("_", "-") for name in incompatible)
         raise ValueError(f"--bf16-adam-rounding is incompatible with {flags}")
-    if not (args.bf16 and args.use_distributed_optimizer and args.optimizer == "adam" and args.decoupled_weight_decay):
+    adamw_mode = getattr(args, "decoupled_weight_decay", True)
+    if not (args.bf16 and args.use_distributed_optimizer and args.optimizer == "adam" and adamw_mode):
         raise ValueError("--bf16-adam-rounding requires Megatron DDP with BF16 and distributed AdamW")
     return dict(
         use_precision_aware_optimizer=True,
