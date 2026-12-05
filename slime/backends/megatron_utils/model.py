@@ -33,6 +33,7 @@ from slime.utils import accelerator
 from slime.utils.memory_utils import clear_memory
 
 from .arguments import use_gloo_process_groups
+from .bf16_adam import BF16AdamW, configure_megatron_bf16_adam
 from .checkpoint import load_checkpoint, save_checkpoint
 from .data import DataIterator, get_batch
 from .loss import ROLLOUT_TOP_P_TOKEN_KEYS, get_rollout_top_p_logprob_kwargs, loss_function
@@ -282,6 +283,38 @@ def _patch_megatron_adam(adam_cls):
         megatron_distrib_optimizer.Adam = old_distrib_adam
 
 
+def _bf16_adam_config(args):
+    incompatible_flags = (
+        "fp8",
+        "fp4",
+        "fp8_param_gather",
+        "fp4_param_gather",
+        "use_torch_fsdp2",
+        "use_megatron_fsdp",
+        "use_layer_wise_distributed_optimizer",
+        "optimizer_cpu_offload",
+        "chunked_optimizer_state_offload",
+        "offload_optimizer_states",
+        "optimizer_cuda_graph",
+        "use_stateless_adam",
+        "reset_optimizer_states",
+    )
+    incompatible = [name for name in incompatible_flags if getattr(args, name, False)]
+    if incompatible:
+        flags = ", ".join("--" + name.replace("_", "-") for name in incompatible)
+        raise ValueError(f"--bf16-adam-rounding is incompatible with {flags}")
+    if not (args.bf16 and args.use_distributed_optimizer and args.optimizer == "adam" and args.decoupled_weight_decay):
+        raise ValueError("--bf16-adam-rounding requires Megatron DDP with BF16 and distributed AdamW")
+    return dict(
+        use_precision_aware_optimizer=True,
+        main_params_dtype=torch.bfloat16,
+        main_grads_dtype=torch.float32,
+        exp_avg_dtype=torch.float32,
+        exp_avg_sq_dtype=torch.float32,
+        store_param_remainders=False,
+    )
+
+
 def setup_model_and_optimizer(
     args: Namespace,
     role: str = "actor",
@@ -305,6 +338,8 @@ def setup_model_and_optimizer(
     """
     assert not args.moe_use_upcycling
     assert args.load is not None or args.pretrained_checkpoint is not None
+    rounding = getattr(args, "bf16_adam_rounding", None)
+    rounding_config = _bf16_adam_config(args) if rounding else {}
 
     model = get_model(get_model_provider_func(args, role), ModelType.encoder_or_decoder)
 
@@ -317,6 +352,7 @@ def setup_model_and_optimizer(
     for f in dataclasses.fields(OptimizerConfig):
         if hasattr(args, f.name):
             kwargs[f.name] = getattr(args, f.name)
+    kwargs.update(rounding_config)
     config = OptimizerConfig(**kwargs)
     config.timers = None
 
@@ -324,7 +360,8 @@ def setup_model_and_optimizer(
         assert config.optimizer == "adam", "Stateless Adam only supports --optimizer adam."
         assert args.no_save_optim, "Stateless Adam does not save Adam moment states. Please set --no-save-optim."
 
-    optimizer_context = _patch_megatron_adam(StatelessAdam) if args.use_stateless_adam else nullcontext()
+    adam_cls = BF16AdamW if rounding else StatelessAdam if args.use_stateless_adam else None
+    optimizer_context = _patch_megatron_adam(adam_cls) if adam_cls is not None else nullcontext()
     # DistributedOptimizer slices FP32 parameters into optimizer shards. Those
     # views must remain leaves rather than retaining an initialization graph.
     with optimizer_context, torch.no_grad():
@@ -333,7 +370,9 @@ def setup_model_and_optimizer(
             model_chunks=model,
             use_gloo_process_groups=use_gloo_process_groups(args),
         )
-    if config.use_precision_aware_optimizer:
+    if rounding:
+        configure_megatron_bf16_adam(optimizer, rounding, args.seed, torch.distributed.get_rank())
+    elif config.use_precision_aware_optimizer:
         from .transformer_engine import patch_precision_aware_optimizer_checkpointing
 
         patch_precision_aware_optimizer_checkpointing(optimizer)

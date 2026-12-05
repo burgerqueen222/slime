@@ -1171,6 +1171,15 @@ def get_slime_extra_args_provider(add_custom_arguments=None):
                 ),
             )
             parser.add_argument(
+                "--bf16-adam-rounding",
+                choices=("nearest", "stochastic"),
+                default=None,
+                help=(
+                    "Update Megatron's BF16 model shards directly with FP32 AdamW moments and no "
+                    "master weights. Select nearest-even or Philox stochastic rounding."
+                ),
+            )
+            parser.add_argument(
                 "--use-rollout-logprobs",
                 action="store_true",
                 default=False,

@@ -37,8 +37,12 @@ def collect(log_path, rollout_count):
                 driver_time = float(driver_match[1])
 
     assert driver_time is not None, "Driver completion was not logged"
-    assert static and static["optimizer_cpu_offload"] is False, "FP32 CUDA baseline state was not verified"
-    assert all(static[name] > 0 for name in ("model_bf16_bytes", "master_fp32_bytes", "adam_moments_fp32_bytes"))
+    assert static and static["optimizer_cpu_offload"] is False, "CUDA optimizer state was not verified"
+    assert all(static[name] > 0 for name in ("model_bf16_bytes", "adam_moments_fp32_bytes"))
+    if static.get("bf16_adam_rounding"):
+        assert static["master_fp32_bytes"] == 0
+    else:
+        assert static["master_fp32_bytes"] > 0
     for kind in ("optimizer", "memory", "rollout", "perf", "step"):
         assert set(records[kind]) == set(range(rollout_count)), f"Incomplete {kind}: {sorted(records[kind])}"
     assert rollout_count - 1 in records["eval"], "Final scheduled GSM8K evaluation did not complete"
@@ -60,8 +64,7 @@ def collect(log_path, rollout_count):
         rows.append(row)
 
     eval_rows = [
-        {"rollout_id": idx, "gsm8k_accuracy": entry["eval/gsm8k"]}
-        for idx, entry in sorted(records["eval"].items())
+        {"rollout_id": idx, "gsm8k_accuracy": entry["eval/gsm8k"]} for idx, entry in sorted(records["eval"].items())
     ]
     steady_state = rows[5:] if len(rows) > 5 else rows
     summary = {

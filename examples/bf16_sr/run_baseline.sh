@@ -20,6 +20,10 @@ export RAY_DEDUP_LOGS=0
 mkdir -p "$RUN_DIR"
 EVAL_FILE="$DATA_DIR/test.parquet"
 EVAL_ARGS=()
+ROUNDING_ARGS=()
+if [[ -n "${BF16_ADAM_ROUNDING:-}" ]]; then
+    ROUNDING_ARGS=(--bf16-adam-rounding "$BF16_ADAM_ROUNDING")
+fi
 case "$MODE" in
     smoke)
         ROLLOUTS=2
@@ -63,4 +67,4 @@ python "$HERE/run_driver.py" "${MODEL_ARGS[@]}" \
     --rollout-num-gpus-per-engine 1 --sglang-mem-fraction-static 0.30 --sglang-context-length 2048 \
     --sglang-attention-backend "${SGLANG_ATTENTION_BACKEND:-flashinfer}" \
     --sglang-max-total-tokens 32768 --sglang-max-running-requests 64 --sglang-disable-cuda-graph \
-    --custom-megatron-init-path profile_baseline.install
+    --custom-megatron-init-path profile_baseline.install "${ROUNDING_ARGS[@]}"
