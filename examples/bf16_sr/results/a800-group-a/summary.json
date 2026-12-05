@@ -1,0 +1,45 @@
+{
+  "completed_rollouts": 100,
+  "driver_seconds": 5235.983,
+  "static": {
+    "model_bf16_bytes": 8044936192,
+    "master_fp32_bytes": 16089872384,
+    "adam_moments_fp32_bytes": 32179744768,
+    "optimizer_cpu_offload": false
+  },
+  "max_actor_allocated_bytes": 74265735680,
+  "max_actor_reserved_bytes": 79408660480,
+  "median_actor_train_s": 3.2377312183380127,
+  "median_rollout_s": 8.231054782867432,
+  "median_end_to_end_step_s": 41.807761430740356,
+  "median_optimizer_step_ms": 153.3554121851921,
+  "excluded_warmup_rollouts_for_median": 5,
+  "evaluation": [
+    {
+      "rollout_id": 0,
+      "gsm8k_accuracy": 0.8999241849886277
+    },
+    {
+      "rollout_id": 24,
+      "gsm8k_accuracy": 0.9059893858984079
+    },
+    {
+      "rollout_id": 49,
+      "gsm8k_accuracy": 0.9097801364670205
+    },
+    {
+      "rollout_id": 74,
+      "gsm8k_accuracy": 0.9059893858984079
+    },
+    {
+      "rollout_id": 99,
+      "gsm8k_accuracy": 0.9037149355572404
+    }
+  ],
+  "gpu_telemetry": {
+    "sample_period_seconds": 1,
+    "sample_count": 5234,
+    "max_used_mib": 78375
+  },
+  "eval_test_examples": 1319
+}
