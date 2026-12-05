@@ -1,0 +1,52 @@
+{
+  "completed_rollouts": 100,
+  "driver_seconds": 4546.721,
+  "static": {
+    "model_bf16_bytes": 8044936192,
+    "master_fp32_bytes": 0,
+    "adam_moments_fp32_bytes": 32179744768,
+    "optimizer_cpu_offload": false,
+    "bf16_adam_rounding": "nearest"
+  },
+  "max_actor_allocated_bytes": 58193398272,
+  "max_actor_reserved_bytes": 61167632384,
+  "median_actor_train_s": 3.149698257446289,
+  "median_rollout_s": 8.483048439025879,
+  "median_end_to_end_step_s": 35.12896776199341,
+  "median_optimizer_step_ms": 115.21345749497414,
+  "excluded_warmup_rollouts_for_median": 5,
+  "evaluation": [
+    {
+      "rollout_id": 0,
+      "gsm8k_accuracy": 0.8999241849886277
+    },
+    {
+      "rollout_id": 24,
+      "gsm8k_accuracy": 0.8953752843062927
+    },
+    {
+      "rollout_id": 49,
+      "gsm8k_accuracy": 0.9021986353297953
+    },
+    {
+      "rollout_id": 74,
+      "gsm8k_accuracy": 0.8961334344200151
+    },
+    {
+      "rollout_id": 99,
+      "gsm8k_accuracy": 0.8976497346474602
+    }
+  ],
+  "gpu_telemetry": {
+    "sample_period_seconds": 1,
+    "sample_count": 4547,
+    "max_used_mib": 61793
+  },
+  "eval_test_examples": 1319,
+  "gpu": {
+    "name": "NVIDIA A800 80GB PCIe",
+    "memory_total_mib": 81920,
+    "driver_version": "590.48.01"
+  },
+  "implementation_commit": "d25d2c06"
+}
