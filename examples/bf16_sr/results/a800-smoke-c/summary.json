@@ -1,0 +1,24 @@
+{
+  "completed_rollouts": 2,
+  "driver_seconds": 191.848,
+  "static": {
+    "model_bf16_bytes": 8044936192,
+    "master_fp32_bytes": 0,
+    "adam_moments_fp32_bytes": 32179744768,
+    "optimizer_cpu_offload": false,
+    "bf16_adam_rounding": "stochastic"
+  },
+  "max_actor_allocated_bytes": 58148265472,
+  "max_actor_reserved_bytes": 60192456704,
+  "median_actor_train_s": 4.41987681388855,
+  "median_rollout_s": 10.826654076576233,
+  "median_end_to_end_step_s": 29.577146410942078,
+  "median_optimizer_step_ms": 276.77072025835514,
+  "excluded_warmup_rollouts_for_median": 0,
+  "evaluation": [
+    {
+      "rollout_id": 1,
+      "gsm8k_accuracy": 1.0
+    }
+  ]
+}
