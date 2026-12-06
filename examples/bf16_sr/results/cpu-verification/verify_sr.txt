@@ -1,0 +1,4 @@
+exhaustive rounding counts: PASS (6 inputs x 65536 draws); special cases: PASS
+1M stochastic casts: mean=1.000996750, error=3.3e-06
+1000 tiny updates across 16384 trajectories: SR mean=1.500309, RTNE=1.000000
+Triton offline compilation: SM80 PTX and ELF CUBIN (14824 bytes)

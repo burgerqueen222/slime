@@ -1,0 +1,3 @@
+model metadata: qwen3, 36 layers, hidden=2560, chat template=True
+train: 7473 rows, rendered prompt=66 tokens, math reward correct=1, incorrect=0
+test: 1319 rows, rendered prompt=92 tokens, math reward correct=1, incorrect=0

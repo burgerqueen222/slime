@@ -1,0 +1,1 @@
+Triton CPU interpreter PASS: tail mask, Philox replay and new step/parameter, mean=1.000995278
