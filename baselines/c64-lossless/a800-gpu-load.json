@@ -1,0 +1,11 @@
+{
+  "gpu_load_policy": true,
+  "1": {
+    "candidate_steps": [
+      0,
+      1,
+      3,
+      5
+    ]
+  }
+}
