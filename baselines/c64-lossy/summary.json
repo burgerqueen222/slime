@@ -1,0 +1,14 @@
+{
+  "correct": 689,
+  "completed": 1034,
+  "tokens": 82033,
+  "accepted": 51238,
+  "verify": 31879,
+  "elapsed_seconds": 45.29982878267765,
+  "generation_busy_seconds": 45.29603415355086,
+  "accuracy": 0.6663442940038685,
+  "tokens_per_second": 1810.8898467044287,
+  "questions_per_second": 22.825693336734965,
+  "generation_peak_inflight": 64,
+  "generation_mean_inflight": 56.157935024526545
+}

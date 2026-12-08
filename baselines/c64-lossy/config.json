@@ -1,0 +1,29 @@
+{
+  "engine": {
+    "model_path": "/root/autodl-tmp/slime-work/models/Qwen3-4B-Instruct-2507",
+    "context_length": 4096,
+    "mem_fraction_static": 0.6,
+    "max_running_requests": 64,
+    "disable_cuda_graph": true,
+    "attention_backend": "flashinfer",
+    "random_seed": 42,
+    "log_level": "warning",
+    "speculative_algorithm": "EAGLE3",
+    "speculative_draft_model_path": "/root/autodl-tmp/slime-work/sql-agent-eagle3-prep/runs/eagle3-sql-20261207-135930/epoch_2_step_10771",
+    "speculative_num_steps": 3,
+    "speculative_eagle_topk": 1,
+    "speculative_num_draft_tokens": 4,
+    "speculative_adaptive": true,
+    "speculative_adaptive_config": "/root/autodl-tmp/slime-work/hardware-aware/a800-gpu-load.json"
+  },
+  "temperature": 0,
+  "top_p": 1,
+  "acceptance": "typical",
+  "posterior_threshold": 0.09,
+  "posterior_alpha": 0.3,
+  "max_new_tokens": 256,
+  "max_turns": 4,
+  "count": 1034,
+  "submission_mode": "continuous",
+  "trajectory_workers": 80
+}
